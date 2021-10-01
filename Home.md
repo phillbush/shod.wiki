@@ -9,14 +9,14 @@
 
 **shod** [**-D** _dockspec_] [**-f** _buttons_] [**-m** _modifier_] [**-N** _notificationspec_] [**-n** _ndesks_] [**-r** _buttons_] 
 
-**shodc close** [_win\_id_] 
-**shodc desks** 
-**shodc focus** [**-clrtbpnLRTBPN**] [_win\_id_] 
-**shodc geom** [**-X|-x** _N_] [**-Y|-y** _N_] [**-W|-w** _N_] [**-H|-h** _N_] [_win\_id_] 
-**shodc goto** [**-m** _mon\_id_] _desk\_id_ 
-**shodc list** [**-ls**] [_win\_id_] 
-**shodc sendto** [**-m** _mon\_id_] _desk\_id_ [_win\_id_] 
-**shodc state** [**-ATR**] [**-abfMms**] [_win\_id_] 
+**shodc close** [_win\_id_]  
+**shodc desks**  
+**shodc focus** [**-clrtbpnLRTBPN**] [_win\_id_]  
+**shodc geom** [**-X|-x** _N_] [**-Y|-y** _N_] [**-W|-w** _N_] [**-H|-h** _N_] [_win\_id_]  
+**shodc goto** [**-m** _mon\_id_] _desk\_id_  
+**shodc list** [**-ls**] [_win\_id_]  
+**shodc sendto** [**-m** _mon\_id_] _desk\_id_ [_win\_id_]  
+**shodc state** [**-ATR**] [**-abfMms**] [_win\_id_]  
 
 ## DESCRIPTION
 
