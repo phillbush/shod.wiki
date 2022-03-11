@@ -288,8 +288,6 @@ Windows that initiates in the WithdrawnState (called dockapps) are mapped inside
 
 Dockapps, or docked applications are windows which appear to reside inside an icon or a dock rather than a container. 
 
-The placement of the dock can be changed with the **-D command-line option.** 
-
 ## RESOURCES
 
 **shod** understands the following X resources. Some of them (the resources that set colors) occur in triplets, and all of them must be set for a consistent theme. 
