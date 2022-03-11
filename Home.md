@@ -7,40 +7,31 @@
 
 ## SYNOPSIS
 
-**shod** [**-D** _dockspec_] [**-f** _buttons_] [**-m** _modifier_] [**-N** _notificationspec_] [**-n** _ndesks_] [**-r** _buttons_] 
+**shod** [**-cs**] [**-m** _modifier_] 
 
 **shodc close** [_win\_id_]  
 **shodc desks**  
 **shodc focus** [**-clrtbpnLRTBPN**] [_win\_id_]  
-**shodc geom** [**-X|-x** _N_] [**-Y|-y** _N_] [**-W|-w** _N_] [**-H|-h** _N_] [_win\_id_]  
+**shodc geom** [**-r**] [**-x** _N_] [**-y** _N_] [**-w** _N_] [**-h** _N_] [_win\_id_]  
 **shodc goto** [**-m** _mon\_id_] _desk\_id_  
 **shodc list** [**-ls**] [_win\_id_]  
 **shodc sendto** [**-m** _mon\_id_] _desk\_id_ [_win\_id_]  
-**shodc state** [**-ATR**] [**-abfMms**] [_win\_id_]  
+**shodc state** [**-ATR**] [**-abfMmsy**] [_win\_id_] 
 
 ## DESCRIPTION
 
 **shod** is a multi-monitor floating reparenting X11 window manager which supports tiled and tabbed containers. **shod** sets no keybindings, reads no configuration, and works only via mouse with a given key modifier (Alt by default) and by responding to client messages (it is needed a controller called _shodc_(1) to control shod). 
 
 The options are as follows: 
-* **-D**  _dockspec_ 
+* **-c** 
 
-  Specify the position and width of the dock. If dockspec is **NE56**, The dock will be placed in the north side of the screen, at the east edge, with a width of 56 pixels. If dockspec is **W32**, The dock will be placed in the west side of the screen, at the center, with a width of 32 pixels. If dockspec is **E64** (de default value) The dock will be placed in the east side of the screen, at the center, with a width of 64 pixels. 
-* **-f**  _buttons_ 
+  Honor configure requests. By default, **shod** ignore requests to configure a window size or position after the window is mapped. A client may request the window manager to reconfigure (ie', resize or replace) its own window. For example, _xterm_(1) sends a configure request for the window manager to expand or shrink its window when the user changes its font size. Clients requesting to change its size may be annoying, so configure requests are ignored by defaul; but they can be honored by invoking **shod** with the **-c** command-line option. 
+* **-m** _modifier_ 
 
-  Which mouse buttons are used to focus a window when clicking on it. The argument of this option is a string of numbers 1 to 5 (corresponding to mouse buttons 1 to 5). For example, setting this resource to **13** makes windows be focused when clicking on them with the mouse buttons 1 and 3 (the left and right mouse buttons, respectively). If this is set to a blank string, no mouse button is used to focus windows, and **shod** uses the focus-follow-cursor focusing style. By default, focus follows mouse click on button 1. 
-* **-m**  _modifier_ 
+  Which modifier, from **Mod1** to **Mod5** is used to move and resize windows with the mouse pointer. By default, **shod** uses **Mod1** (Alt) as modifier. 
+* **-s** 
 
-  Which modifier, from **Mod1** to **Mod5** is used to move and resize windows with the mouse pointer. By default, **shod** uses Mod1 (Alt) as modifier. 
-* **-N**  _notificationspec_ 
-
-  This option is used to specify the placement of notification windows. The argument of this option is a string of the form POS:GAP; where POS is a cardinal position such as NW (northwest), SE (southeast) or C (center); and GAP is a positive number. For example, if this option is called with **NE:3** (the default value) notifications are placed in the top right (northeast) corner of the screen, and have a gap of 3 pixels between them. 
-* **-n**  _ndesks_ 
-
-  Specify the number of desktops for **shod** to manage. By default, **shod** manages 10 desktops. 
-* **-r**  _buttons_ 
-
-  Which mouse buttons are used to raise a window when clicking on it. The argument of this option is a string of numbers 1 to 5 (corresponding to mouse buttons 1 to 5). For example, setting this resource to **13** makes windows be raised when clicking on them with the mouse buttons 1 and 3 (the left and right mouse buttons, respectively). By default, raise occurs on mouse click on button 1. 
+  Use sloppy focus rather than click-to-focus. 
 
 **shodc** is the remote controller for **shod**. Its first argument must be an operation to be performed. The following arguments are the options for the operation (each operation accepts a different set of options). The last arguments are the operation's arguments, such as a window ID or a desktop ID. 
 
@@ -103,7 +94,7 @@ The options are as follows:
 
 ### Set Geometry
 
-The **geom** operation sets the geometry (position and size) of the container of the window whose ID is provided as argument. If no argument is provided, sets the geometry of the container of the active window. If no position (set by the options **-X** or **-x** and **-Y** or  **-y**) is provided, move window to position 0,0 (top left corner). 
+The **geom** operation sets the geometry (position and size) of the container of the window whose ID is provided as argument. If no argument is provided, sets the geometry of the container of the active window. If no position (set by the options **-x** and **-y**) is provided, move window to position 0,0 (top left corner). 
 
 The options are as follows: 
 * **-r** 
@@ -151,9 +142,10 @@ The state consists of a sequence of eight characters, each one meaning a state f
 * The third character is **M** to indicate that the window's container is maximized. 
 * The fourth character is **m** to indicate that the window's container is minimized. 
 * The fifth character is **f** to indicate that the window's container is fullscreen. 
-* The sixth character is **a** to indicate that the window's container is above others, or **b** to indicate that the window's container is below others. 
-* The seventh character is **u** to indicate that the window has the urgency hint set, **a** to indicate that the window demands attention, or **U** to indicate that the window is both urgent and demands attention. 
-* The eighth and last character is **a** to indicate that the window is active, **f** to indicate that the window is focused, or **A** to indicate that the window is both active and focused. 
+* The sixth character is **s** to indicate that the window's container is shaded. 
+* The seventh character is **a** to indicate that the window's container is above others, or **b** to indicate that the window's container is below others. 
+* The eighth character is **u** to indicate that the window has the urgency hint set, **a** to indicate that the window demands attention, or **U** to indicate that the window is both urgent and demands attention. 
+* The ninth and last character is **a** to indicate that the window is active, **f** to indicate that the window is focused, or **A** to indicate that the window is both active and focused. 
 
 ### Send To Desktop
 
@@ -186,6 +178,9 @@ The options are as follows:
   Set state minimized. Minimize container. 
 * **-s** 
 
+  Set state shaded. The container is resized to fit its titlebars. 
+* **-y** 
+
   Set state sticky. Stick container to the monitor. 
 * **-A** 
 
@@ -207,146 +202,59 @@ Each monitor has an area called container area, within containers are spawned an
 
 Most client windows are displayed in containers; but some windows are special and are displayed in different ways. 
 
-## CONTAINERS
+### Containers
 
-Containers are floating windows where the windows of clients are mapped in. A container contains client-windows organized in columns, rows, and tabs; each client-window can also contain dialog windows associated with it. A new client-window is mapped inside a new container that floats in the focused desktop of the focused monitor. This new container is placed in a empty area of the screen or in an area with few windows over it. 
+Containers are floating windows. A container contains sub-windows (called tiles) organized in columns, rows, and tabs; each tile represents a client and can have dialog windows associated with it. A new container is created in the focused desktop of the focused monitor; this new container is placed in a empty area of the screen. 
 
-### Components of a container
+**Container Structure.** A container has borders (four edge handles and four corner handles) around it; borders are always visible, except when the container is fullscreen. Borders are used to move and resize containers; more information on that below. A container has divisors between its columns, and between the rows within each column. Divisors are used to resize the tiles by dragging them with the first mouse button. A container has title bars above each row; title bars contains tabs, the left (stack) button and the right (close) button. More information on those below. 
 
+**Focus.** Keyboard input goes to the focused client of the focused container. A container can be focused by clicking on it with the 1st mouse button; the click is passed to the application, which can process it in a particular way. The focused container is decorated with a visually distinct decoration (blue in the default theme); while other containers have either the common decoration (gray in the default theme), or have the urgent decoration (red in the default theme). 
 
+**Stacking Order.** Containers are stacked one above the other in the virtual Z axis. The position of the container in this Z axis can be changed by a operation called raising. A container can be raised by clicking on it with the 1st mouse button. The list of containers in this Z axis, from the one in the bottom to the topmost, is called the stacking order. The stacking order is organized in four layers: the bottom layer (for containers below others); the middle layer (for normal containers); the upper layer (for containers above others); and the fullscreen layer (for fullscreen containers, independent of also being below or above others). When a container in is raised, it moves to the top of its layer. 
 
-The components of a container are listed below. 
-* Border 
+**Container States.** Each container can have one or more of the following states: maximized (the container occupies the entire container area); fullscreen (the container occupies the entire monitor and its borders are hidden); minimized (the container is not shown on the monitor); shaded (the container is resized to show only the title bars, the clients are hidden); sticky (the container is stickied to the monitor and appears on the screen no matter which desktop is selected); and above/below (the container is raised above or lowered below other containers). 
 
-  Around each container lies its border, that is used to resize and move the container. Borders are always visible, except when the container is fullscreen (in which case the border is hidden until the container loses its fullscreen state). A border is composed of eight handles: four edges and four corners. The mouse cursor changes when hovering a handle; there is one cursor for each handle. Dragging a handle with the mouse button 1 (the left mouse button) resizes the container to the direction of that handle. Dragging a handle with the mouse button 3 (the right mouse button) moves the container. 
-* Divisors 
+**Container Movement.** A non-fullscreen, non-maximized container can be moved by the following methods: by dragging the container border with the mouse button 3; by dragging a title bar with the mouse button 1; or by pressing the modifier key and dragging any part of the container with the mouse button 1. 
 
-  When a container has more than one column, a column divisor appears to separate those columns. Dragging a column divisor with the mouse button 1 (the left mouse button) resizes the columns it divides. When a column has more than one row, a row divisor appears to separate those rows. Dragging a row divisor with the mouse button 1 (the left mouse button) resizes the rows it divides. When a column has a maximized row, row divisors are hidden. 
-* Columns 
+**Container Resizing.** A non-fullscreen, non-maximized container can be resized by the following methods: by dragging the container border with the mouse button 1; or by pressing the modifier key and dragging any part of the container with the mouse button 3. 
 
-  A container can have one or more columns. Columns split a conteiner horizontally, and each container appears next to the other. Columns are divided into rows. A column can have either no maximized row, in which case all rows are visible; or can have a single maximized row, in which case only that row is visible. The process of maximizing a row or unmaximizing it is called restacking. Restacking is controlled with the left title bar button. 
-* Rows 
+**The Title-Bar.** Each title-bar has tabs, which display the title of its client. Dragging a tab with the mouse button 1 moves the entire container. Dragging a tab with the mouse button 3 dettaches the tab from the container. A detached tab, while being dragged, can be reattached in other container (or the same container) by dropping it on the title bar or on a divisor, or can be made into a new container by dropping it elsewhere. 
 
-  A column can have one or more rows. Rows split a column vertically, and each row appears on top of the other. Rows are divided into tabs. At the top of the row is the title bar. The title bar lists the tabs of the row and contains two buttons: the left button (used to restack the column of the row) and the right button (used to close the active tab of the row). The title bar is always visible, even when the content of the row is hidden by another maximized row. 
-* Title-bar 
+**The Left Title-Bar Button.** Each title bar has a left button. Clicking on the left title-bar button with the first mouse button restacks the column by maximizing its row (and minimizing the other rows in the same column) or undoes this state. Dragging the left title-bar button with the third mouse button moves the row through the columns. 
 
-  Title-bar is a region of the container where the tabs of the client-windows are placed and the left and right title-bar buttons appear. There is one title bar for each row. 
-* Left title-bar button 
+**The Right Title-Bar Button.** Each title bar has a right button. Clicking on the right title-bar button with the first mouse button closes the focused client or its top dialog. 
 
-  The left title-bar button is used to control its row and container. Clicking on the left title-bar button with the mouse button 1 (the left mouse button) restacks the column by maximizing its row (and minimizing the other rows in the same column) or by returning the rows to their usual size. Dragging the left title-bar button with the mouse button 3 (the right mouse button) moves the row through the column or to other columns. 
-* Tabs 
+### Dialogs
 
-  A row can have one or more tabs. Tabs split a column in the Z axis, and each tab appears above the other. A tab contain a client-window and all the dialogs associated to that client-window. A tab contains the current title of the client-window and is placed on the title bar of a row. Dragging a tab with the mouse button 1 (the left mouse button) moves the container. Dragging a tab with the mouse button 3 (the right mouse button) dettach the tab from the container. A dettached tab, while being dragged, can be reattached in other container (or the same container) in the title bar of a row (and be part of that row), on a row divisor (and create a new row), or on a column divisor (and create a new column). 
-* Client-window. 
+Windows that are transient for another managed windows (called its leader) are mapped in the center of the leader. 
 
-  A client-window is the actual window where the actual content of the client (such as a terminal emulator) is drawn. A client-window can have one or more dialogs associated with it; however only one dialog is visible per time. 
-* Dialogs 
+Dialogs are small windows that communicates informate to the user and can prompt for a response. 
 
-  A client-window can have a dialog. A dialog appears above the client window, and is centered on it. 
+**shod** only changes the position and size of a dialog window when the size of its leader changes. 
 
-The following illustration is an example of a container with several client-windows in it. This container contains two columns: one column in the left and another in the right. The column in the left contain three rows, the top row is maximized and visible (and has a dialog above it), while the two rows on the bottom (one of them with two tabs) are hidden. The column in the right contain two rows: the top row with a single tab, and the bottom row with two tabs. The border handles and divisors are represented by double line. The title-bar buttons are represented by two squares around the title-bars. 
+### Splash Screens
 
+Windows of type **\_NET\_WM\_WINDOW\_TYPE\_SPLASH** (called splash screens) are mapped above all other windows and are stacked on the order they are spawned. Splash screens cannot be manipulated. Splash screens have no decoration around them. 
 
-```
-╔═╤═════════════════════════╤═╦═╤═════════════════════════╤═╗
-╟─┴─────────────────────────┴─╫─┴─────────────────────────┴─╢
-║                             ║                             ║
-║                             ║                             ║
-║                             ║                             ║
-║                             ║                             ║
-║ ╔═════════════════════════╗ ║                             ║
-║ ║                         ║ ║                             ║
-║ ║                         ║ ║                             ║
-║ ║                         ║ ║                             ║
-║ ║                         ║ ╠═╤════════════╤════════════╤═╣
-║ ║                         ║ ╟─┴────────────┴────────────┴─╢
-║ ║                         ║ ║                             ║
-║ ╚═════════════════════════╝ ║                             ║
-║                             ║                             ║
-║                             ║                             ║
-║                             ║                             ║
-║                             ║                             ║
-╟─┬─────────────────────────┬─╢                             ║
-╟─┼────────────┬────────────┼─╢                             ║
-╚═╧════════════╧════════════╧═╩═════════════════════════════╝
-```
+Splash screens are transient windows that appear temporarily while an application is loading. 
 
+**shod** centers the splash screens on the monitor. 
 
-### Focus history
+### Menus
 
+Windows of type **\_NET\_WM\_WINDOW\_TYPE\_MENU**, **\_NET\_WM\_WINDOW\_TYPE\_UTILITY**, **\_NET\_WM\_WINDOW\_TYPE\_TOOLBAR**, or **MWM\_TEAROFF\_WINDOW** (called menu windows) are windows that cannot be tiled or tabbed into a container and are tied to a leader window. They are floating windows that always appear on top of their leader and are not listed on the list of clients. 
 
+Menu windows, often called torn off windows, are pinnable menus, utility windows and toolbar windows, ie' toolbars and menus "torn off" from the main application. 
 
-When a client-window is focused it gets keyboard input. A focused client-window continues to get keyboard input until it is closed, its container is hidden, or another client-window is explicitly selected to be focused. Only one client-window can be focused at a time. Each container has a client-window, called the selected client-window that is focused when the focus goes to that container. 
+The user can change the position of a menu window in the same way of changing the position of a container. 
 
-The container of the focused client-window is called the focused container and is decorated with a visually distinct decoration (blue in the default theme); while other containers have either the common decoration (gray in the default theme), or have the urgent decoration (red in the default theme). 
-
-**shod** maintains a list of focused containers called the focus history.  The focused container is the first container in the focus history.  When a client-window gains focus, its container is moved to the beginning of the focus history.  When a focused client-window loses focus, the focus goes to another client-window in the same container, or (if there's no other client-window in that container) to the selected client-window of the next container in the focus history that is visible and in the same desktop or monitor, or (if there's no other container to focus), no window gets the focus. 
-
-A container can be focused with the mouse. The mouse buttons set with the **-f** command-line option are used to focus a container when clicking on it. If no mouse button is specified, the focus follows the mouse pointer. 
-
-### Stacking order
-
-Containers are stacked one above the other in the virtual Z axis. The position of the container in this Z axis can be changed by a operation called raising. 
-
-The list of containers in this Z axis, from the one in the bottom to the topmost, is called the stacking order. The stacking order is organized in four layers. When a container in is raised, it moves to the top of the other containers in the same layer. 
-* The bottom layer 
-
-  At the bottom of the stacking order, lays the containers with the bottom state set.  They appear below any other container. 
-* The normal layer 
-
-  Above the containers in the bottom layer, lays the containers that have not set any of the states that change the stacking order (that is, the below, above or fullscreen states). 
-* The above layer 
-
-  Above the containers in the normal layer, lays the container with the above state set. 
-* The fullscreen layer 
-
-  Above the containers in the above layer, lays the container with the fullscreen state set.  They appear above any other container. 
-
-A container can have either the above state or the below state set, but not both. When a container has the fullscreen state set and either the above or the below state also set, the fullscreen state has priority (so the container belongs to the fullscreen layer). 
-
-A container can be raised with the mouse. The mouse buttons set with the **-r** command-line option are used to raise a container to the top of its layer when clicking on it. 
-
-### Moving and Resizing
-
-
-
-A container can be moved by various methods, which are listed below. When a container is moved from one monitor to another, that container moves from the desktop it is in to the focused desktop of the monitor it is moved to. Container moving can only be performed if the container is not fullscreen and not maximized. 
-* By pressing the modifier key (set with the **-m** command-line option) and dragging any part of a container with the mouse button 1 (the left mouse button). 
-* By dragging the container border with the mouse button 3 (the right mouse button), without pressing any modifier. 
-* By dragging a tab with the mouse button 1 (the left mouse button), without pressing any modifier. 
-
-A container can be resized by various methods, which are listed below. Container resizing can only be performed if the container is not fullscreen and not maximized. 
-* By pressing the modifier key (set with the **-m** command-line option) and dragging any part of a container with the mouse button 3 (the right mouse button). 
-* By dragging the container border with the mouse button 1 (the left mouse button), without pressing any modifier. 
-
-### Container states
-
-
-
-Each container can or not have each one of the following states. By default, a container has no state. 
-* Maximized 
-
-  Maximized containers occupies the entire space on the monitor available for windows (a region called container area). When a maximized container is unmaximized, it restores its previous size and position. 
-* Fullscreen 
-
-  Fullscreen containers occupies the entire monitor space. When a fullscreen container is made not full, it restores its previous size and position. 
-* Minimized 
-
-  Minimized containers are not shown on the screen. When a minimized container is unminimized, it goes to the focused monitor. 
-* Sticky 
-
-  Sticky containers are “sticked” to the monitor, and they appear on the screen no matter which desktop is focused on that monitor. 
-* Above or below. 
-
-  A container can be raised above or lowered below other containers. 
-
-## PROMPT
+### Prompt
 
 A window of type **\_NET\_WM\_WINDOW\_TYPE\_PROMPT** (called prompt window) is mapped on the top of the focused monitor. This window will stay focused and mapped until be closed or a mouse button is pressed outside that window.  This is an EWMH extension, only used by _xprompt_(1). 
 
 **shod** does not change the size of the prompt window. However, shod changes its position. 
 
-## DESKTOP WINDOWS
+### Desktop windows
 
 Windows of type **\_NET\_WM\_WINDOW\_TYPE\_DESKTOP** (called desktop windows) are mapped bellow all other windows and are stacked on the order they are spawned. Desktop windows cannot be manipulated. Desktop windows have no decoration around them. 
 
@@ -354,7 +262,7 @@ Desktop windows indicates a desktop feature. That includes windows such as _conk
 
 **shod** does not change the size nor the position of desktop windows. 
 
-## NOTIFICATIONS
+### Notifications
 
 Windows of type **\_NET\_WM\_WINDOW\_TYPE\_NOTIFICATION** (called notifications) are popped up on the top right corner, one above another. Notification windows cannot be manipulated. Notification windows have a decoration around them; this decoration is the same as the borders of the active container (or, for urgent notifications, the same as the borders of an urgent container). 
 
@@ -364,7 +272,7 @@ The screen corner where notification windows pop up can be changed with the **-N
 
 **shod** can change the size and the position of notification windows. 
 
-## BARS
+### Bars
 
 Windows of type **\_NET\_WM\_WINDOW\_TYPE\_DOCK** (called, panels, bars, or external docks (to distinguish them from shod's internal dock)) are mapped on a side of a monitor. Dock windows cannot be manipulated, have no decoration and do not receive input focus. 
 
@@ -374,13 +282,84 @@ Example of bar are a taskbar (that shows which programs are currently running), 
 
 **shod** does not change the size nor the position of bar windows. 
 
-## DOCKAPPS
+### Dockapps
 
 Windows that initiates in the WithdrawnState (called dockapps) are mapped inside the dock. The dock is a panel or bar that appears on the edge of the first monitor. Inside the dock, dockapps are organized by order of map request. 
 
 Dockapps, or docked applications are windows which appear to reside inside an icon or a dock rather than a container. 
 
 The placement of the dock can be changed with the **-D command-line option.** 
+
+## RESOURCES
+
+**shod** understands the following X resources. Some of them (the resources that set colors) occur in triplets, and all of them must be set for a consistent theme. 
+* **shod.borderWidth** 
+
+  The width of the borders and divisions. 
+* **shod.activeBackground, shod.activeTopShadowColor, shod.activeBottomShadowColor** 
+
+  The body color, light shadow color, and dark shadow color for the 3D effect of the borders and title bars of active windows. 
+* **shod.dockBackground, shod.dockTopShadowColor, shod.dockBottomShadowColor** 
+
+  The body color, light shadow color, and dark shadow color for the 3D effect of the dock. 
+* **shod.dockGravity** 
+
+  The placement of the dock described with up to two uppercase letters. The first letter ("E", "N", "W" or "S") defines in which edge of the screen (East, North, West or South) to allign the dock. The optional second letter (also "E", "N", "W" or "S") defines in which corner of that edge of the screen to allign the dock; if no second letter is supplied, the dock is centered on that edge. For example, for a value of "NE", a horizontal dock will be placed in the north edge of the screen, alligned to the northeast corner. For a value of "EN", a vertical dock will be placed in the east edge of the screen, alligned to the northeast corner. For a value of "E" (the default), a vertical dock wil be placed in the east edge of the screen, alligned to its center. 
+* **shod.dockWidth** 
+
+  The width (for vertical docks) or height (for horizontal dock) of the dock in pixels. Defaults to 64 (the size of most dockapps). 
+* **shod.inactiveBackground, shod.inactiveTopShadowColor, shod.inactiveBottomShadowColor** 
+
+  The body color, light shadow color, and dark shadow color for the 3D effect of the borders and title bars of inactive windows. 
+* **shod.numOfDesktops** 
+
+  The number of desktops for each monitor. The default is 10 desktops for each monitor. 
+* **shod.notifBackground, shod.notifTopShadowColor, shod.notifBottomShadowColor** 
+
+  The body color, light shadow color, and dark shadow color for the 3D effect of the notification borders. 
+* **shod.notifGap** 
+
+  The gap in pixels between notifications. 
+* **shod.notifGravity** 
+
+  The placement of the dock in uppercase abbreviated points of the compass. For example, a value of "N" will place notifications centered on the north edge of the screen. A value of "E" will place notifications centered on the east edge of the screen. A value of "NE" (the default) will place notifications on the northeast corner of the screen. 
+* **shod.promptBackground, shod.promptTopShadowColor, shod.promptBottomShadowColor** 
+
+  The body color, light shadow color, and dark shadow color for the 3D effect of the prompt borders. 
+* **shod.shadowThickness** 
+
+  Thickness of the 3D shadow effect. Must be less than the border width. 
+* **shod.snapProximity** 
+
+  The proximity of edges of a container in pixels for the snap attraction to occur when moving the container. If set to zero, no snap attraction occurs. The default is 8 pixels. 
+* **shod.font** 
+
+  The font of the text in the title bar. 
+* **shod.foreground** 
+
+  The color of the text in the title bar. 
+* **shod.titleWidth** 
+
+  The width of the title bar. 
+* **shod.urgentBackground, shod.urgentTopShadowColor, shod.urgentBottomShadowColor** 
+
+  The body color, light shadow color, and dark shadow color for the 3D effect of the borders and title bars of urgent windows. 
+
+### Window-dependent resources
+
+The resources below are named based on the class or the name of a window. Therefore, those resources are client-specific. Replace _CLASS_ with the class of the window, and replace _NAME_ with the name of the window. 
+* **shod.class.**_CLASS_**.type** 
+
+  Define the type of a window whose class is equal to _CLASS_. Possible types are **DESKTOP** (for desktop windows) **DOCKAPP** (for docked applications) or **PROMPT** (for prompt windows). 
+* **shod.class.**_CLASS_**.dockpos** 
+
+  Define the position in the dock of a docked application whose class is equal to _CLASS_. Its value should be a number, starting from position 0. 
+* **shod.name.**_CLASS_**.type** 
+
+  Define the type of a window whose name is equal to _NAME_. Possible types are **DESKTOP** (for desktop windows) **DOCKAPP** (for docked applications) or **PROMPT** (for prompt windows). 
+* **shod.name.**_NAME_**.dockpos** 
+
+  Define the position in the dock of a docked application whose name is equal to _NAME_. Its value should be a number, starting from position 0. 
 
 ## ENVIRONMENT
 
@@ -399,4 +378,4 @@ _XSizeHints_(3) are ignored. Size hints make no sense in a tiled and tabbed wind
 
 Shaped client-windows do not have shaped containers. They are mapped inside a rectangular container. 
 
-Dockapps are ignored, they may be supported in a future version of **shod**. 
+The focus buttons and raise buttons settings, that were presented in earlier versions of shod, are removed in recent versions. It is also not possible anymore to have a focus-follow-pointer focus behavior. 
